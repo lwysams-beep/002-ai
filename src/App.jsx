@@ -1,4 +1,4 @@
-// Version 9.0g - 智慧代課系統：由 V9.0g 修正為手動按鈕儲存雲端版
+// Version 9.0h - 智慧代課系統：由 V9.0h 修正為手動按鈕儲存雲端版
 import React, { useState, useEffect, useRef } from 'react';
 import { Users, Calendar, BarChart3, Clock, Plus, Trash2, UserCheck, Search, X, AlertCircle, CheckCircle, Upload, Download, FileText, Star, Cloud, CloudOff, Loader2, Save, RefreshCw, Image as ImageIcon, ArrowLeft, ArrowRight, ChevronsLeft, ChevronsRight, ClipboardEdit, Sparkles, Lock, Unlock, CheckCheck } from 'lucide-react';
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -8,7 +8,7 @@ const TOTAL_PERIODS = 9;
 const PERIODS = Array.from({ length: TOTAL_PERIODS }, (_, i) => i + 1);
 const CORE1_SUBJECTS = ['中文', '英文', '數學', 'CHI', 'ENG', 'MATH', 'CHINESE', 'ENGLISH', 'MATHEMATICS'];
 const CORE2_SUBJECTS = ['人文', '科學', '常識', 'HUMANITIES', 'SCIENCE', 'GENERAL STUDIES', 'GS'];
-const ABSENT_REASONS = ['病假', '事假', '進修/外出', '覆診', '遲返', '早退', '交流', '帶隊/比賽', '主持活動', '補回空堂'];
+const ABSENT_REASONS = ['病假', '事假', '進修/外出', '覆診', '遲返', '早退', '交流', '帶隊/比賽', '主持活動', '補回空堂', '其他'];
 const SWAPPABLE_SUBJECTS = ['體驗', 'Me Time', '藝創', '3S']; 
 
 const STORAGE_KEY_TEACHERS = 'substitution_system_teachers_data_v3';
@@ -58,7 +58,7 @@ export default function SubstitutionApp() {
   // V9.0a：逐格人工修改層。人工修改優先於系統重新生成的日誌。
   const [manualOverrides, setManualOverrides] = useState({});
   const manualOverridesRef = useRef({});
-  const manualDirtyRef = useRef(false); // V9.0g：有未按「儲存到雲端」的人工修改
+  const manualDirtyRef = useRef(false); // V9.0h：有未按「儲存到雲端」的人工修改
 
   const [newAbsentId, setNewAbsentId] = useState('');
   const [newAbsentReason, setNewAbsentReason] = useState('病假');
@@ -153,7 +153,7 @@ export default function SubstitutionApp() {
     setConfirmState({});
   }, [formDate]);
 
-  // V9.0g：每個表格方格使用「列ID__缺席老師ID」作為穩定鍵，避免新增缺席老師後舊資料消失。
+  // V9.0h：每個表格方格使用「列ID__缺席老師ID」作為穩定鍵，避免新增缺席老師後舊資料消失。
   const getManualCellKey = (rowId, absentId) => `${String(rowId)}__${String(absentId)}`;
 
   const getManualOverrideValue = (rowId, absentId) => {
@@ -217,7 +217,7 @@ export default function SubstitutionApp() {
     const next = { ...(manualOverridesRef.current || {}) };
     if (value === original) delete next[key];
     else next[key] = { value, original, updatedAt: new Date().toISOString(), source: 'manual' };
-    // V9.0g：輸入期間只更新 ref + localStorage，不 setState、不寫 Firebase。
+    // V9.0h：輸入期間只更新 ref + localStorage，不 setState、不寫 Firebase。
     manualOverridesRef.current = next;
     manualDirtyRef.current = true;
     localStorage.setItem(STORAGE_KEY_MANUAL_OVERRIDES_PREFIX + formDate, JSON.stringify(next));
@@ -277,11 +277,11 @@ export default function SubstitutionApp() {
     return () => { cancelled = true; };
   }, [formDate, isCloudEnabled, isLoading]);
 
-  // V9.0g：正式資料（例如突然新增缺席老師）變動後，重新建立手動頁，
+  // V9.0h：正式資料（例如突然新增缺席老師）變動後，重新建立手動頁，
   // 但一定先套回已保存的逐格人工修改，因此不會因重新生成而清空人工內容。
   useEffect(() => {
     if (isLoading) return;
-    // V9.0g：有未儲存人工修改時，正式資料更新不可重建/覆蓋手動頁。
+    // V9.0h：有未儲存人工修改時，正式資料更新不可重建/覆蓋手動頁。
     if (manualDirtyRef.current) return;
     if (!manualEditorRef.current && !manualHtml) return;
 
@@ -307,7 +307,7 @@ export default function SubstitutionApp() {
     const html = getManualEditorHtml();
     if (!html) return false;
 
-    // V9.0g：只有使用者按下「儲存到雲端」才進行正式雲端寫入。
+    // V9.0h：只有使用者按下「儲存到雲端」才進行正式雲端寫入。
     localStorage.setItem(STORAGE_KEY_MANUAL_PREFIX + formDate, html);
     const cells = manualOverridesRef.current || {};
     localStorage.setItem(STORAGE_KEY_MANUAL_OVERRIDES_PREFIX + formDate, JSON.stringify(cells));
@@ -328,7 +328,7 @@ export default function SubstitutionApp() {
         date: formDate,
         html,
         updatedAt: now.toISOString(),
-        version: '9.0g'
+        version: '9.0h'
       }, { merge: true });
       await setDoc(doc(dbRef.current, 'manual_overrides', formDate), {
         date: formDate,
@@ -1756,7 +1756,7 @@ const generateHtmlForReport = () => {
             <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
                 <div className="flex items-center gap-2">
                   <h2 className="text-xl font-bold text-purple-800 flex items-center"><FileText className="mr-2"/> 手動代課日誌</h2>
-                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded border border-blue-200">獨立自由編輯區 · 雲端額外儲存 · 逐格人工鎖定 V9.0g</span>
+                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded border border-blue-200">獨立自由編輯區 · 雲端額外儲存 · 逐格人工鎖定 V9.0h</span>
                   <span className="text-xs text-gray-500">{manualCloudStatus === 'saving' ? '☁️ 儲存中...' : manualCloudStatus === 'pending' ? '⚠️ 尚有未同步修改' : manualCloudStatus === 'saved' ? `☁️ 已同步${manualLastSaved ? ` ${manualLastSaved.toLocaleTimeString()}` : ''}` : manualCloudStatus === 'error' ? '❌ 雲端儲存失敗（已保留本機）' : manualCloudStatus === 'local' ? '💾 本機暫存' : ''}</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1786,7 +1786,7 @@ const generateHtmlForReport = () => {
         <div className="max-w-[1850px] mx-auto px-4 py-2 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-               <div className="font-bold text-xl flex items-center tracking-wide mr-3"><Calendar className="mr-2"/> 智慧代課系統 9.0g</div>
+               <div className="font-bold text-xl flex items-center tracking-wide mr-3"><Calendar className="mr-2"/> 智慧代課系統 9.0h</div>
                {isCloudEnabled ? 
                  <div className="flex items-center space-x-2 cursor-pointer" onClick={() => alert("目前連線狀態正常。")}><span className="text-[10px] bg-green-500/20 text-white px-2 py-0.5 rounded-full flex items-center border border-green-200/30"><Cloud size={10} className="mr-1"/> 雲端同步</span>{saveStatus === 'saving' && <span className="text-[10px] text-white/70 flex items-center"><Loader2 size={10} className="mr-1 animate-spin"/>儲存中...</span>}{saveStatus === 'error' && <span className="text-[10px] text-red-200 flex items-center bg-red-500/20 px-1 rounded"><AlertCircle size={10} className="mr-1"/>儲存失敗</span>}</div>
                  : <span className="text-[10px] bg-white/10 text-white/70 px-2 py-0.5 rounded-full flex items-center border border-white/10" onClick={() => alert("目前為本機模式。")}><CloudOff size={10} className="mr-1"/> 本機模式</span>
